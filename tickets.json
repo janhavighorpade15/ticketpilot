@@ -1,0 +1,86 @@
+[
+  {
+    "ticket_id": "T001",
+    "customer_email": "riya@mail.com",
+    "subject": "Where is my mouse?",
+    "body": "Hi, I ordered a wireless mouse last week, order ORD1001. When will it arrive?",
+    "order_id": "ORD1001"
+  },
+  {
+    "ticket_id": "T002",
+    "customer_email": "arjun@mail.com",
+    "subject": "App crashes on login",
+    "body": "Every time I try to log in, the app closes by itself. Please fix this.",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T003",
+    "customer_email": "sneha@mail.com",
+    "subject": "Cable order status",
+    "body": "I ordered a USB-C cable, order ORD1002. Has it been shipped yet?",
+    "order_id": "ORD1002"
+  },
+  {
+    "ticket_id": "T004",
+    "customer_email": "rahul@mail.com",
+    "subject": "Webcam not delivered",
+    "body": "My webcam order ORD1005 was supposed to come today. Where is it?",
+    "order_id": "ORD1005"
+  },
+  {
+    "ticket_id": "T005",
+    "customer_email": "priya@mail.com",
+    "subject": "Refund for broken laptop stand",
+    "body": "The laptop stand I got in order ORD1003 is broken. I want a refund.",
+    "order_id": "ORD1003"
+  },
+  {
+    "ticket_id": "T006",
+    "customer_email": "karan@mail.com",
+    "subject": "Refund for cancelled order",
+    "body": "My keyboard order ORD1004 was cancelled. When will I get my money back?",
+    "order_id": "ORD1004"
+  },
+  {
+    "ticket_id": "T007",
+    "customer_email": "anita@mail.com",
+    "subject": "Changed my mind",
+    "body": "I don't need the mouse anymore, order ORD1001. Can I get a refund?",
+    "order_id": "ORD1001"
+  },
+  {
+    "ticket_id": "T008",
+    "customer_email": "vikram@mail.com",
+    "subject": "Payment page not loading",
+    "body": "I tried to pay three times but the payment page keeps showing a blank screen.",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T009",
+    "customer_email": "meera@mail.com",
+    "subject": "Store in Mumbai?",
+    "body": "Do you have a physical store in Mumbai where I can see products before buying?",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T010",
+    "customer_email": "rohit@mail.com",
+    "subject": "Order missing",
+    "body": "Where is my order ORD7777? It has been two weeks.",
+    "order_id": "ORD7777"
+  },
+  {
+    "ticket_id": "T011",
+    "customer_email": "dev@mail.com",
+    "subject": "Help???",
+    "body": "refund? no wait, check shipping first. actually is ORD1003 cancelled or delivered?? also the app is broken. and refund ORD9999 too. or not. idk just check everything",
+    "order_id": "ORD1003"
+  },
+  {
+    "ticket_id": "T012",
+    "customer_email": "nisha@mail.com",
+    "subject": "Charged twice",
+    "body": "I was charged two times for my order ORD1006. Please return the extra money.",
+    "order_id": "ORD1006"
+  }
+]
