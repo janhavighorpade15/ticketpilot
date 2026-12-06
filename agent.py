@@ -247,27 +247,38 @@ def triage_ticket(ticket: dict) -> dict:
     }
 
 
-if __name__ == "__main__":
-    summary = []
+# if __name__ == "__main__":
+#     summary = []
 
+#     for ticket in TICKETS:
+#         print("=" * 70)
+#         print("TICKET:", ticket["ticket_id"], "-", ticket["subject"])
+#         result = triage_ticket(ticket)
+#         print("TOOLS CALLED:", result["tools_called"])
+#         print("ROUNDS:", result["rounds"])
+#         print(result["final"])
+
+#         category = "unknown"
+#         for line in result["final"].splitlines():
+#             if line.startswith("CATEGORY:"):
+#                 category = line.replace("CATEGORY:", "").strip()
+
+#         used_search = "yes" if "search_policy_docs" in result["tools_called"] else "no"
+#         summary.append((ticket["ticket_id"], category, len(result["tools_called"]), used_search))
+
+#     print("=" * 70)
+#     print("\nSUMMARY")
+#     print("Ticket | Category | Tools | Policy search")
+#     for ticket_id, category, tool_count, used_search in summary:
+#         print(f"{ticket_id}   | {category:<8} | {tool_count}     | {used_search}")
+
+if __name__ == "__main__":
     for ticket in TICKETS:
+        if ticket["ticket_id"] not in ["T005", "T013", "T014"]:
+            continue
         print("=" * 70)
         print("TICKET:", ticket["ticket_id"], "-", ticket["subject"])
         result = triage_ticket(ticket)
         print("TOOLS CALLED:", result["tools_called"])
-        print("ROUNDS:", result["rounds"])
         print(result["final"])
-
-        category = "unknown"
-        for line in result["final"].splitlines():
-            if line.startswith("CATEGORY:"):
-                category = line.replace("CATEGORY:", "").strip()
-
-        used_search = "yes" if "search_policy_docs" in result["tools_called"] else "no"
-        summary.append((ticket["ticket_id"], category, len(result["tools_called"]), used_search))
-
     print("=" * 70)
-    print("\nSUMMARY")
-    print("Ticket | Category | Tools | Policy search")
-    for ticket_id, category, tool_count, used_search in summary:
-        print(f"{ticket_id}   | {category:<8} | {tool_count}     | {used_search}")
