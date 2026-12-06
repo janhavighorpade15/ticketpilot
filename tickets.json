@@ -82,5 +82,19 @@
     "subject": "Charged twice",
     "body": "I was charged two times for my order ORD1006. Please return the extra money.",
     "order_id": "ORD1006"
+  },
+  {
+    "ticket_id": "T013",
+    "customer_email": "tanya@mail.com",
+    "subject": "Warranty on headphones",
+    "body": "Do your headphones come with a 1 year warranty? How do I claim it if they stop working?",
+    "order_id": null
+  },
+  {
+    "ticket_id": "T014",
+    "customer_email": "sam@mail.com",
+    "subject": "Shipping to Dubai",
+    "body": "I live in Dubai. Can you ship my order there and how much will it cost?",
+    "order_id": null
   }
 ]

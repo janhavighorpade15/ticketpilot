@@ -1,0 +1,9 @@
+BILLING POLICY
+
+Duplicate charges: If a customer is charged twice for the same order, the extra payment is refunded within 5 to 7 business days after we verify the duplicate charge.
+
+Failed payments: If money is deducted but the order was not placed, the amount is automatically returned to the customer within 5 to 7 business days.
+
+Payment methods: We accept UPI, debit cards, credit cards and net banking. Cash on delivery is not available.
+
+Invoices: A GST invoice is emailed to the customer after the order is shipped.

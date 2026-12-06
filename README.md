@@ -138,3 +138,80 @@ followed by a summary table.
 ## Files added this week
 - `agent.py` - the triage agent: 2 new tools, schemas, system prompt, and the multi-round loop
 - `tickets.json` - 12 sample support tickets
+
+
+
+---
+
+# Week 3: RAG for Policy-Grounded Replies
+
+The agent now answers from a real policy knowledge base instead of guessing.
+Retrieval is a tool the agent chooses to call, inside the same multi-round tool-calling loop from Week 2.
+
+## The policy knowledge base
+5 short policy files in `policies/`: refunds, returns, shipping, billing and escalation.
+Each file has concrete rules (7 day refund window, 100 rupee return fee, 3 to 5 day delivery, India only, and so on).
+
+## How retrieval works (`rag.py`)
+1. **Chunk:** each policy file is split into paragraphs, and every chunk keeps its file title for context (22 chunks in total).
+2. **Embed:** each chunk is turned into a 768-number vector with Gemini's `gemini-embedding-001`.
+3. **Cache:** vectors are saved in `embeddings_cache.json`, keyed by a SHA-256 hash of the chunk text.
+   On later runs only new or edited chunks are embedded (`embedded 0 new chunks, reused 22 from cache`).
+4. **Search:** `search_policy_docs(query, top_k)` embeds the question and returns the closest chunks by cosine similarity,
+   each with its source file and score.
+
+## How it fits the agent loop
+`search_policy_docs` is the 4th tool next to `lookup_order_status`, `classify_ticket_category` and `check_refund_eligibility`.
+The system prompt tells the agent to call it before stating any rule, deadline, fee or time limit,
+and to reply in this format:
+```
+CATEGORY: ...
+REPLY: ...
+SOURCES: refund_policy.txt   (or "none")
+```
+So every policy claim is traceable to a file.
+
+## Handling policies that don't exist
+Search always returns the closest chunks, even when nothing is relevant (a "warranty" question scored 0.59, close to real matches at 0.67),
+so a score cutoff doesn't work. Instead the prompt tells the agent to read the passages and say
+"I can't confirm that right now" if they don't clearly answer the question.
+Tested with a warranty ticket (T013) and a physical store ticket (T009): neither invented a rule.
+
+## Bug found and fixed: T014 (shipping to Dubai)
+**Problem:** the agent said "We can ship to Dubai". My search "shipping cost Dubai" matched the shipping *fees* chunk,
+and the *delivery area* chunk ("We deliver only within India") was not retrieved. The model then assumed the answer.
+Both retrieval and generation were at fault.
+
+**Fix:** I updated the prompt so that the agent makes a separate search for each question
+(for example "delivery area"), uses `top_k` 5, and never treats "no restriction found" as permission.
+
+**Result:** the agent now replies that we deliver only within India, citing `shipping_policy.txt`.
+I also made the agent look up the real bug-report rule from `escalation_policy.txt` (a reply within 2 business days)
+instead of claiming "the team has been notified".
+
+## Known limitations
+- The agent sometimes says "I've logged this" or "I will initiate the refund", but it has no tool that does these things.
+  A real `escalate_to_human` tool or Week 4 guardrails would fix this.
+- In one run T011 said a refund can be requested "at any time", which contradicts the 7 day window. Prompts reduce but don't remove mistakes.
+- Retrieval can miss the key chunk, and results vary a little between runs. Week 4's eval set should measure this.
+- `classify_ticket_category` is still simple keyword matching.
+
+## How to run Week 3
+1. Install: `pip install groq python-dotenv google-genai numpy`
+2. Add both keys to `.env`:
+   ```
+   GROQ_API_KEY=your_groq_key
+   GEMINI_API_KEY=your_gemini_key
+   ```
+3. Run:
+   ```
+   python rag.py      # tests retrieval
+   python agent.py    # runs the agent on all 14 tickets
+   ```
+
+## Files added this week
+- `rag.py` - chunking, embeddings, cache and `search_policy_docs`
+- `policies/` - the 5 policy documents
+- `embeddings_cache.json` - cached vectors
+- `agent.py` - updated with the 4th tool, new prompt and the `SOURCES:` line
+- `tickets.json` - now 14 tickets (T013 and T014 test missing policies)

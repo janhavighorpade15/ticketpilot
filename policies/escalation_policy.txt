@@ -1,0 +1,7 @@
+ESCALATION POLICY
+
+When to escalate: Tickets must be passed to a human agent if the customer reports a payment problem where money was deducted, if the customer is threatening legal action, or if the agent cannot find an order the customer insists they placed.
+
+Bug reports: Website or app bugs are logged by the human support team, who reply to the customer within 2 business days.
+
+Response time: All tickets receive a first reply within 24 hours.

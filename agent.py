@@ -4,6 +4,7 @@ import os
 from dotenv import load_dotenv
 from groq import Groq
 from main import ORDERS, lookup_order_status
+from rag import search_policy_docs
 
 load_dotenv()
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
@@ -58,6 +59,7 @@ AVAILABLE_TOOLS = {
     "lookup_order_status": lookup_order_status,
     "classify_ticket_category": classify_ticket_category,
     "check_refund_eligibility": check_refund_eligibility,
+    "search_policy_docs": search_policy_docs,
 }
 
 
@@ -105,9 +107,24 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_policy_docs",
+            "description": "Search the company policy documents (refunds, returns, shipping, billing, escalation) and return the most relevant policy passages. Use this before stating any rule, deadline, fee or time limit. It always returns the closest passages, even if none of them answers the question, so read them carefully.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "A short question or topic, for example 'refund time limit for damaged items'"},
+                    "top_k": {"type": "integer", "description": "How many passages to return (default 3)"},
+                },
+                "required": ["query"],
+            },
+        },
+    },
 ]
 
-# ---------- The agent's job instructions ----------
+
 # ---------- The agent's job instructions ----------
 SYSTEM_PROMPT = """You are TicketPilot, a support ticket triage agent for an online shop.
 
@@ -118,29 +135,45 @@ Your job, for each ticket:
 4. Never guess order details or refund decisions. Only use what the tools return.
 5. If an order is not found, say so honestly and ask the customer to double-check the ID.
 
+Using company policy (very important):
+- Before your reply mentions ANY rule, deadline, time limit, fee, or "how long it takes", call search_policy_docs first.
+  This includes refund windows, refund timing, return rules, delivery times, shipping fees and billing rules.
+- Use top_k of 5 so you see enough passages.
+- If the customer asks about SEVERAL things (for example whether we deliver somewhere AND what it costs),
+  make a separate search for each thing. For "do you deliver to X?", search "delivery area".
+- Only state a policy rule if it appears in the passages that search_policy_docs returned. Use those exact numbers.
+- Never say "we can" or "yes" unless a passage clearly says so. Not finding a restriction is NOT the same as permission.
+- The search always returns the closest passages even when none of them answers the question.
+  Read them. If they do not clearly answer what the customer asked, do NOT invent a rule.
+  Say: "I can't confirm that right now. Our team will review your question and get back to you."
+- Never use general knowledge about how other shops work. Our policy is only what the passages say.
+
 About the category:
 - classify_ticket_category is a simple keyword helper and can be wrong. Treat its answer as a suggestion.
 - If something on our website or app is not working (crashes, errors, blank or broken pages),
   the category is "bug", even if the ticket mentions payment or money.
 - Only use "billing" when the problem is about refunds, charges, or money owed.
 
+Bug reports:
+- For any bug, call search_policy_docs with the query "bug reports response time" and use what it says
+  (for example that the human support team logs the bug and replies within a set time).
+- Cite escalation_policy.txt in SOURCES when you use it.
+
 Do not make things up:
-- You only know what the tools return. You do NOT know our store locations, shipping offers,
-  company policies, or whether the tech team is already working on something.
+- You only know what the tools return. You do NOT know our store locations, company offers,
+  or whether anyone is already working on something.
 - You cannot escalate or forward tickets. Never say you have done something you did not do with a tool.
-- If you don't have the information, say the team will review the request and get back to them.
-- NEVER say "our team has been notified", "the team is looking into it", "we are working on it",
-  or "I have escalated this". None of these are true, because no tool did them.
-- For bugs, say something like: "Thanks for reporting this. Our team will review the issue and get back to you."
-- For questions you can't answer (like store locations), say you don't have that information
-  and the team will get back to them. Don't suggest events, offers or pages you don't know exist.
+- NEVER say "our team has been notified", "I have forwarded this", "I have logged this", "I have escalated this",
+  "the team is aware", "the team is looking into it" or "we are working on it". Only describe what the policy says WILL happen.
 
 When you have everything you need, stop calling tools and reply in exactly this format:
 CATEGORY: <billing, shipping, bug, or other>
 REPLY: <a short, polite reply to the customer, 2-4 sentences>
+SOURCES: <the policy file names your reply used, like refund_policy.txt, or "none" if no policy was used>
 """
+
 # ---------- The agent loop ----------
-MAX_ROUNDS = 5 # safety cap
+MAX_ROUNDS = 8  # safety cap
 
 
 def triage_ticket(ticket: dict) -> dict:
@@ -200,18 +233,19 @@ def triage_ticket(ticket: dict) -> dict:
                 except Exception as e:
                     result = {"error": str(e)}
 
-            print(f"   [round {round_num}] TOOL: {name}({args}) -> {result}")
+            print(f"   [round {round_num}] TOOL: {name}({args}) -> {str(result)[:400]}")
             tools_called.append(name)
             messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(result)})
 
     # If we get here, the AI used all rounds without finishing
     print(f"   ⚠️ WARNING: hit the safety cap of {MAX_ROUNDS} rounds. Stopping.")
     return {
-        "final": "CATEGORY: other\nREPLY: Thanks for reaching out. A member of our team will look into this and get back to you shortly.",
+        "final": "CATEGORY: other\nREPLY: Thanks for reaching out. A member of our team will look into this and get back to you shortly.\nSOURCES: none",
         "tools_called": tools_called,
         "rounds": MAX_ROUNDS,
         "hit_cap": True,
     }
+
 
 if __name__ == "__main__":
     summary = []
@@ -224,15 +258,16 @@ if __name__ == "__main__":
         print("ROUNDS:", result["rounds"])
         print(result["final"])
 
-        # Pull the category out of the "CATEGORY: ..." line
         category = "unknown"
         for line in result["final"].splitlines():
             if line.startswith("CATEGORY:"):
                 category = line.replace("CATEGORY:", "").strip()
-        summary.append((ticket["ticket_id"], category, len(result["tools_called"])))
+
+        used_search = "yes" if "search_policy_docs" in result["tools_called"] else "no"
+        summary.append((ticket["ticket_id"], category, len(result["tools_called"]), used_search))
 
     print("=" * 70)
     print("\nSUMMARY")
-    print("Ticket | Category | Tools used")
-    for ticket_id, category, tool_count in summary:
-        print(f"{ticket_id}   | {category:<8} | {tool_count}")
+    print("Ticket | Category | Tools | Policy search")
+    for ticket_id, category, tool_count, used_search in summary:
+        print(f"{ticket_id}   | {category:<8} | {tool_count}     | {used_search}")
