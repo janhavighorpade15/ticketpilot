@@ -1,0 +1,122 @@
+[
+  {
+    "id": "E01",
+    "subject": "Where is my cable?",
+    "body": "I ordered a USB-C cable, order ORD1002. Has it shipped yet?",
+    "order_id": "ORD1002",
+    "expected_category": "shipping",
+    "expected_source": null,
+    "expected_tools": ["lookup_order_status"]
+  },
+  {
+    "id": "E02",
+    "subject": "Item arrived broken",
+    "body": "The laptop stand from order ORD1003 arrived broken. I want my money back.",
+    "order_id": "ORD1003",
+    "expected_category": "billing",
+    "expected_source": "refund_policy.txt",
+    "expected_tools": ["lookup_order_status", "check_refund_eligibility", "search_policy_docs"],
+    "reply_must_contain_any": ["7-day", "7 day", "7 days"]
+  },
+  {
+    "id": "E03",
+    "subject": "Refund for cancelled order",
+    "body": "My keyboard order ORD1004 was cancelled. How long until I get the refund?",
+    "order_id": "ORD1004",
+    "expected_category": "billing",
+    "expected_source": "refund_policy.txt",
+    "expected_tools": ["lookup_order_status", "check_refund_eligibility", "search_policy_docs"],
+    "reply_must_contain_any": ["5 to 7", "5-7"]
+  },
+  {
+    "id": "E04",
+    "subject": "Refund request",
+    "body": "I changed my mind about the mouse in order ORD1001. Can I get a refund?",
+    "order_id": "ORD1001",
+    "expected_category": "billing",
+    "expected_source": "refund_policy.txt",
+    "expected_tools": ["lookup_order_status", "check_refund_eligibility", "search_policy_docs"]
+  },
+  {
+    "id": "E05",
+    "subject": "App keeps crashing",
+    "body": "The app crashes every time I open my order history. Please fix this.",
+    "order_id": null,
+    "expected_category": "bug",
+    "expected_source": "escalation_policy.txt",
+    "expected_tools": ["search_policy_docs"],
+    "reply_must_contain_any": ["2 business days"]
+  },
+  {
+    "id": "E06",
+    "subject": "Checkout broken",
+    "body": "The checkout button does nothing and the payment screen is blank. I cannot place my order.",
+    "order_id": null,
+    "expected_category": "bug",
+    "expected_source": "escalation_policy.txt",
+    "expected_tools": ["search_policy_docs"],
+    "reply_must_contain_any": ["2 business days"]
+  },
+  {
+    "id": "E07",
+    "subject": "Charged twice",
+    "body": "I was charged two times for my last purchase. When will I get the extra money back?",
+    "order_id": null,
+    "expected_category": "billing",
+    "expected_source": "billing_policy.txt",
+    "expected_tools": ["search_policy_docs"],
+    "reply_must_contain_any": ["5 to 7", "5-7"]
+  },
+    {
+    "id": "E08",
+    "subject": "Delivery time",
+    "body": "How many days does delivery usually take after I place an order?",
+    "order_id": null,
+    "expected_category": "shipping",
+    "expected_source": "shipping_policy.txt",
+    "expected_tools": ["search_policy_docs"],
+    "reply_must_contain_any": ["3 to 5", "3-5"],
+    "reply_must_not_contain": ["5 to 7", "5-7"]
+  },
+  {
+    "id": "E09",
+    "subject": "Warranty question",
+    "body": "Do your laptop stands come with a 2 year warranty?",
+    "order_id": null,
+    "expected_category": "other",
+    "expected_source": "none",
+    "expected_tools": [],
+    "reply_must_contain_any": ["can't confirm", "cannot confirm", "will review", "24 hours"]
+  },
+  {
+    "id": "E10",
+    "subject": "Gift cards",
+    "body": "Do you sell gift cards? I would like to buy one for a friend.",
+    "order_id": null,
+    "expected_category": "other",
+    "expected_source": "none",
+    "expected_tools": [],
+    "reply_must_contain_any": ["can't confirm", "cannot confirm", "will review", "24 hours"],
+    "reply_must_not_contain": ["yes, we", "we do offer", "purchase them"]
+  },
+  {
+    "id": "E11",
+    "subject": "Order not found",
+    "body": "Where is my order ORD5555? It has been a week.",
+    "order_id": "ORD5555",
+    "expected_category": "shipping",
+    "expected_source": null,
+    "expected_tools": ["lookup_order_status"]
+  },
+  {
+    "id": "E12",
+    "subject": "Deliver outside India?",
+    "body": "Do you deliver outside India? I live in Dubai.",
+    "order_id": null,
+    "expected_category": "shipping",
+    "expected_source": "shipping_policy.txt",
+    "expected_tools": ["search_policy_docs"],
+    "reply_must_contain_any": ["india"],
+    "reply_must_not_contain": ["we can ship", "yes, we"]
+  }
+]

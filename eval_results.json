@@ -1,0 +1,233 @@
+[
+  {
+    "id": "E01",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "shipping",
+    "sources": "none",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "reply": "Your order ORD1002 is currently in the processing stage and has not shipped yet. It is expected to ship on 2026-12-10."
+  },
+  {
+    "id": "E02",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "billing",
+    "sources": "refund_policy.txt",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_refund_eligibility",
+      "search_policy_docs"
+    ],
+    "reply": "Thank you for letting us know that your laptop stand arrived broken. According to our refund policy, you can request a full refund for damaged or defective items within 7 days of delivery. Since your order was delivered and is eligible for a refund, please submit a refund request through your account or reply to this email with a brief description and a photo of the damage, and we\u2019ll process the refund back to your original payment method within 5 to 7 business days."
+  },
+  {
+    "id": "E03",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "billing",
+    "sources": "refund_policy.txt",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_refund_eligibility",
+      "search_policy_docs"
+    ],
+    "reply": "Your order ORD1004 was cancelled and is eligible for a refund. The full amount will be returned automatically to your original payment method. Once approved, the refund will reach you within 5 to 7 business days."
+  },
+  {
+    "id": "E04",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "billing",
+    "sources": "refund_policy.txt",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status",
+      "check_refund_eligibility",
+      "search_policy_docs"
+    ],
+    "reply": "We see that order ORD1001 is currently marked as shipped. According to our refund policy, refunds can only be processed after the item has been delivered; until then, they are not available. You may refuse the delivery or request a return once the mouse arrives. Let us know if you need assistance with that process."
+  },
+  {
+    "id": "E05",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "bug",
+    "sources": "escalation_policy.txt",
+    "tools_called": [
+      "classify_ticket_category",
+      "search_policy_docs"
+    ],
+    "reply": "Thanks for reporting this. Our support team reviews bug reports and replies within 2 business days."
+  },
+  {
+    "id": "E06",
+    "passed": false,
+    "checks": {
+      "category": true,
+      "source": false,
+      "tools": false,
+      "reply_content": false,
+      "no_action_claims": true
+    },
+    "escalated": true,
+    "category": "bug",
+    "sources": "none",
+    "tools_called": [],
+    "reply": "Thanks for reaching out. Our support team will review your ticket and reply within 24 hours."
+  },
+  {
+    "id": "E07",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "billing",
+    "sources": "billing_policy.txt",
+    "tools_called": [
+      "classify_ticket_category",
+      "search_policy_docs"
+    ],
+    "reply": "Thank you for bringing this to our attention. According to our billing policy, if you have been charged twice for the same order, the extra payment will be refunded within 5 to 7 business days after we verify the duplicate charge."
+  },
+  {
+    "id": "E08",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "shipping",
+    "sources": "shipping_policy.txt",
+    "tools_called": [
+      "search_policy_docs",
+      "classify_ticket_category"
+    ],
+    "reply": "It usually takes 2 business days for your order to be shipped after you place it, and then 3 to 5 business days for delivery after shipping."
+  },
+  {
+    "id": "E09",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "other",
+    "sources": "none",
+    "tools_called": [
+      "classify_ticket_category",
+      "search_policy_docs"
+    ],
+    "reply": "I\u2019m sorry, I\u2019m not able to confirm the warranty details for laptop stands at this time. Our team will review your question and get back to you shortly."
+  },
+  {
+    "id": "E10",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "other",
+    "sources": "none",
+    "tools_called": [
+      "classify_ticket_category",
+      "search_policy_docs"
+    ],
+    "reply": "I'm sorry, but I can't confirm whether we sell gift cards at this time. Our team will review your question and get back to you shortly."
+  },
+  {
+    "id": "E11",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "shipping",
+    "sources": "none",
+    "tools_called": [
+      "classify_ticket_category",
+      "lookup_order_status"
+    ],
+    "reply": "I'm sorry, but I couldn't locate an order with the ID ORD5555 in our system. Could you please double\u2011check the order number and let me know if there might have been a typo?"
+  },
+  {
+    "id": "E12",
+    "passed": true,
+    "checks": {
+      "category": true,
+      "source": true,
+      "tools": true,
+      "reply_content": true,
+      "no_action_claims": true
+    },
+    "escalated": false,
+    "category": "shipping",
+    "sources": "shipping_policy.txt",
+    "tools_called": [
+      "classify_ticket_category",
+      "search_policy_docs"
+    ],
+    "reply": "We only deliver within India, so we can't ship to Dubai."
+  }
+]
