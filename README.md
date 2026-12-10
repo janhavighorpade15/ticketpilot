@@ -215,3 +215,84 @@ instead of claiming "the team has been notified".
 - `embeddings_cache.json` - cached vectors
 - `agent.py` - updated with the 4th tool, new prompt and the `SOURCES:` line
 - `tickets.json` - now 14 tickets (T013 and T014 test missing policies)
+
+
+
+---
+
+# Week 4: API, Evals and Guardrails
+
+The triage agent is now a small HTTP service with input validation, safe error handling, request logging,
+an evaluation suite and a guardrail that escalates answers that look ungrounded.
+
+## The API (`api.py`, FastAPI)
+- `POST /triage` takes a ticket (`subject` and `body` required, plus optional `ticket_id`, `customer_email`, `order_id`)
+  and returns `category`, `reply`, `sources`, `tools_called`, `rounds`, `escalated` and `escalation_reason`.
+- `GET /health` returns `{"status": "ok"}`.
+- **Validation:** an empty or whitespace-only subject/body, a missing field, or text over 2000 characters returns a clean `422`.
+- **Safe failure:** if the agent or the model API fails, the endpoint returns a `502` with a plain message. The real error goes to the log only.
+- **Logging:** every request writes one line (time, ticket ID, category, tools, rounds, escalated) to `triage.log`.
+- The API calls the same `triage_ticket()` function that `evaluate.py` uses, so the eval tests the real code path.
+
+## Guardrails (`guardrails.py`)
+The agent's answer is replaced by a safe reply ("our support team will review your ticket and reply within 24 hours",
+taken from `escalation_policy.txt`) and marked `escalated: true` when:
+1. it hit the round cap
+2. it returned an empty answer
+3. it called no tool at all
+4. its category is not billing, shipping, bug or other
+5. it answered an "other" question without searching the policy documents
+6. it made a refund decision without searching the refund policy
+7. it cited a policy, or stated a rule or number (days, hours, rupees), without searching the policy documents
+
+Tested without any model calls in `test_guardrails.py` (9 cases), and end to end by lowering `MAX_ROUNDS` to 2:
+the confusing ticket came back with `escalated: true, escalation_reason: "the agent hit the safety cap"`.
+In the final eval run the guardrail also caught a real mistake: for E06 the agent answered without calling any tool,
+and the customer got the safe reply instead.
+
+## Evaluation (`evaluate.py`, `eval_tickets.json`)
+12 tickets, 5 checks each (60 checks): correct category, correct policy file cited (or none when no policy exists),
+required tools called, reply contains the expected facts and avoids forbidden ones,
+and no false claims that the agent logged or escalated something.
+It reports an overall percentage and saves every reply to `eval_results.json` so failures can be read by hand.
+Run one ticket with `python evaluate.py E07`.
+
+### Results
+| Run | Checks | Tickets | What failed |
+|---|---|---|---|
+| First version of the eval (3 checks per ticket) | 36/36 (100%) | 12/12 | nothing flagged, but reading the replies showed an invented "yes, we sell gift cards" |
+| Strict eval, first run | 56/60 (93.3%) | 10/12 | E02 skipped the policy search, E08 added numbers itself |
+| Strict eval, middle run | 55/60 (91.7%) | 10/12 | E02 hit a model output parse error, E08 added numbers |
+| Strict eval, latest run | 57/60 (95.0%) | 11/12 | E06 answered with no tools, so the guardrail escalated it |
+
+Scores move by a check or two between runs because the model is not deterministic.
+
+### Failures found and fixed
+- **Rate limits (429):** the eval crashed on one ticket. Fixed with client retries and a pause between tickets.
+- **Zero-tool answers (E07):** the agent answered a billing question from memory. Added a prompt rule that a tool must be called, plus a guardrail.
+- **Invented offers (gift cards):** the reply said "yes, we sell gift cards". Added a prompt rule for "do you sell/offer X" questions and a guardrail for "other" tickets answered without a policy search. A 100% score had hidden this until I added checks on the reply text.
+- **Refund decision without the policy (E02):** the reply never mentioned the 7 day window. The refund rule now also requires a policy search, and the guardrail enforces it.
+- **Made-up totals (E08):** the model added "2 days to ship" and "3 to 5 days delivery" into "5 to 7 days". Added a prompt section on delivery time and a check that the reply does not contain the invented number.
+- **Model output parse error (400):** the model API sometimes rejects its own output. `call_model()` retries up to 3 times.
+
+## Known limitations
+- The eval set is small (12 tickets) and I tuned the prompt after reading these same tickets, so the scores are optimistic for unseen tickets.
+- The eval checks keywords and tool use, not meaning. A reply can pass and still be subtly wrong.
+- The guardrail checks the process (did it search?) and not the truth of the reply.
+- Escalation returns a generic safe reply. There is no real human handoff tool, ticket queue or notification.
+- No authentication or rate limiting on the API, and logging is a plain text file.
+- `classify_ticket_category` is still simple keyword matching.
+
+## How to run Week 4
+1. Install: `pip install groq python-dotenv google-genai numpy fastapi uvicorn`
+2. `.env` needs `GROQ_API_KEY` and `GEMINI_API_KEY`
+3. Start the API: `uvicorn api:app --reload`, then open http://127.0.0.1:8000/docs to try `POST /triage`
+4. Run the eval: `python evaluate.py` (takes a few minutes because of rate limits)
+5. Run the guardrail tests: `python test_guardrails.py`
+
+## Files added this week
+- `api.py` - FastAPI service, validation, error handling, logging
+- `guardrails.py` - rules that escalate ungrounded answers
+- `evaluate.py`, `eval_tickets.json` - evaluation suite
+- `test_guardrails.py` - tests for the guardrail rules
+- `agent.py` - now has `call_model` retries, `run_agent` and the `triage_ticket` guardrail wrapper
